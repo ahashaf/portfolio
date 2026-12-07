@@ -5,11 +5,6 @@ A personal developer portfolio showcasing my projects, open-source contributions
 
 [![Live Portfolio](https://img.shields.io/badge/Explore_Portfolio-C7330F?style=for-the-badge&logo=githubpages&logoColor=white)](https://ahashaf.github.io/portfolio/)
 
-![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
-
 ## Preview
 
 [![Portfolio Preview](docs/desktop.png)](https://ahashaf.github.io/portfolio/)
