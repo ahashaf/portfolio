@@ -168,30 +168,65 @@ export const openSource = [
   },
 ];
 
-export const areas = [
+// Skills are grouped by purpose. Logos are official Simple Icons marks stored
+// locally in public/logos; items without a logo use a Lucide icon.
+export const skills = [
   {
     icon: "code",
-    title: "Languages & algorithms",
-    meta: "C++ · Python · SQL",
-    body: "I’m learning data structures and algorithms in C++ and applying language features in real codebases, with SQL for querying relational data.",
+    title: "Programming languages",
+    body: "Data structures and algorithms in C++, applied language features, and SQL for querying relational data.",
+    items: [
+      { name: "C++", logo: "cplusplus" },
+      { name: "Python", logo: "python" },
+      { name: "SQL", icon: "database" },
+    ],
   },
   {
     icon: "screen",
     title: "Frontend development",
-    meta: "HTML · CSS · JavaScript · TypeScript",
     body: "Responsive layouts, semantic markup, and form interactions are the foundations of my web projects.",
+    items: [
+      { name: "HTML5", logo: "html5" },
+      { name: "CSS3", logo: "css" },
+      { name: "JavaScript", logo: "javascript" },
+      { name: "TypeScript", logo: "typescript" },
+      { name: "React", logo: "react" },
+      { name: "Tailwind CSS", logo: "tailwindcss" },
+    ],
   },
   {
-    icon: "branch",
-    title: "Collaborative development",
-    meta: "Git · GitHub · Code review",
-    body: "I work with branches, test changes, and revise pull requests alongside project maintainers.",
+    icon: "database",
+    title: "Backend & databases",
+    body: "Coursework in document databases and the data layer behind the GeoAttend prototype.",
+    items: [{ name: "MongoDB", logo: "mongodb" }],
   },
   {
     icon: "cloud",
-    title: "Cloud & databases",
-    meta: "AWS · MongoDB",
-    body: "My coursework covers cloud operations, document databases, and machine learning for language processing.",
+    title: "Cloud & infrastructure",
+    body: "Cloud fundamentals and operations through AWS Academy coursework.",
+    items: [{ name: "AWS", logo: "amazonwebservices" }],
+  },
+  {
+    icon: "branch",
+    title: "Tools & collaboration",
+    body: "Branches, tests, and pull-request review alongside project maintainers.",
+    items: [
+      { name: "Git", logo: "git" },
+      { name: "GitHub", logo: "github" },
+      { name: "Linux", logo: "linux" },
+      { name: "Vite", logo: "vite" },
+    ],
+  },
+  {
+    icon: "book",
+    title: "Currently learning",
+    learning: true,
+    body: "What I am practising now, outside finished projects.",
+    items: [
+      { name: "Data structures & algorithms in C++", icon: "code" },
+      { name: "Machine learning for NLP", icon: "sparkles" },
+      { name: "Cloud operations", icon: "cloud" },
+    ],
   },
 ];
 

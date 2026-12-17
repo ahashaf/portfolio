@@ -1,10 +1,12 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { memo, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { flushSync } from "react-dom";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import Icon from "./Icons.jsx";
+import Logo from "./Logo.jsx";
 import Reveal from "./Reveal.jsx";
 import TechGlobe, { TECHNOLOGIES } from "./TechGlobe.jsx";
 import {
-  areas,
   credibility,
   credentials,
   education,
@@ -12,8 +14,10 @@ import {
   links,
   openSource,
   projects,
+  skills,
 } from "./content.js";
 import "./style.css";
+
 
 const NAV_SECTIONS = [
   ["Projects", "projects"],
@@ -23,6 +27,12 @@ const NAV_SECTIONS = [
   ["Experience", "experience"],
   ["Contact", "contact"],
 ];
+
+const ISSUER_LOGOS = {
+  GitHub: "github",
+  MongoDB: "mongodb",
+  "AWS Academy": "amazonwebservices",
+};
 
 function read(key, fallback) {
   try {
@@ -74,50 +84,179 @@ function Profile() {
   );
 }
 
-function GeofencePreview({ inside }) {
+// GeoAttend: a floating phone mockup with a simulated geofence and check-in
+// flow. All distances are illustrative; no device location is requested.
+function GeoPhone({ inside, checkedIn, onCheckIn }) {
+  const reduce = useReducedMotion();
+  const tiltX = useMotionValue(0);
+  const tiltY = useMotionValue(0);
+  const springX = useSpring(tiltX, { stiffness: 170, damping: 20, mass: 0.45 });
+  const springY = useSpring(tiltY, { stiffness: 170, damping: 20, mass: 0.45 });
+  const rotateX = useTransform(springX, (value) => 5 + value);
+  const rotateY = useTransform(springY, (value) => -15 + value);
+
+  const handleMove = (event) => {
+    if (reduce || event.pointerType !== "mouse") return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const nx = (event.clientX - rect.left) / rect.width - 0.5;
+    const ny = (event.clientY - rect.top) / rect.height - 0.5;
+    tiltX.set(ny * -10);
+    tiltY.set(nx * 16);
+  };
+  const handleLeave = () => {
+    tiltX.set(0);
+    tiltY.set(0);
+  };
+
   return (
-    <div className="geo-media" aria-hidden="true">
-      <span className="geo-grid" />
-      <span className="geo-block geo-block--one" />
-      <span className="geo-block geo-block--two" />
-      <span className="geo-block geo-block--three" />
-      <span className="geo-block geo-block--four" />
-      <span className="geo-road geo-road--horizontal" />
-      <span className="geo-road geo-road--vertical" />
-      <span className="geo-radius" />
-      <span className="geo-radius geo-radius--pulse" />
-      <span className="geo-office">
-        <Icon name="pin" size={15} />
-      </span>
-      <span
-        className={`geo-marker ${inside ? "is-inside" : "is-outside"}`}
-      />
-      <div className="geo-hud">
-        <span className="geo-hud-title">
-          <Icon name="compass" size={13} /> GeoAttend <em>SIMULATION</em>
-        </span>
-      </div>
-      <span className={`geo-state ${inside ? "is-in" : "is-out"}`}>
-        {inside ? "Inside · 32 m" : "Outside · 145 m"}
-      </span>
-      <span className="geo-legend">Illustrative 100 m geofence</span>
+    <div
+      className="phone-stage"
+      onPointerMove={handleMove}
+      onPointerLeave={handleLeave}
+    >
+      <span className="phone-glow" aria-hidden="true" />
+      <motion.div
+        className="phone"
+        style={{ rotateX, rotateY }}
+        data-inside={inside}
+        data-checked={checkedIn}
+      >
+        <span className="phone-notch" aria-hidden="true" />
+        <div className="phone-screen">
+          <div className="phone-status" aria-hidden="true">
+            <span>9:41</span>
+            <span className="phone-signal">
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+          </div>
+
+          <div className="phone-appbar">
+            <span className="phone-brand">
+              <span className="phone-brand-mark">
+                <Icon name="pin" size={11} />
+              </span>
+              GeoAttend
+            </span>
+            <span className="phone-sim">SIM</span>
+          </div>
+
+          <div className="phone-heading">
+            <small>Office attendance</small>
+            <strong>
+              {checkedIn
+                ? "You’re checked in"
+                : inside
+                  ? "Ready to check in"
+                  : "Outside the office"}
+            </strong>
+          </div>
+
+          <div
+            className={`phone-map ${inside ? "is-inside" : "is-outside"}`}
+            aria-hidden="true"
+          >
+            <span className="phone-road phone-road--h" />
+            <span className="phone-road phone-road--v" />
+            <span className="phone-geofence" />
+            <span className="phone-geofence phone-geofence--pulse" />
+            <span className="phone-office">
+              <Icon name="pin" size={10} />
+            </span>
+            <span className="phone-marker" />
+            <span className="phone-map-tag">{inside ? "32 m" : "145 m"}</span>
+          </div>
+
+          <div className={`phone-statusline ${inside ? "is-in" : "is-out"}`}>
+            <span className="phone-statusline-icon">
+              <Icon name={inside ? "check" : "pin"} size={11} />
+            </span>
+            <div>
+              <strong>
+                {inside
+                  ? "Inside the office radius"
+                  : "Outside the office radius"}
+              </strong>
+              <small>100 m geofence · illustrative</small>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className={`phone-cta${checkedIn ? " is-checked" : ""}`}
+            onClick={onCheckIn}
+            disabled={!inside}
+            aria-label={
+              !inside
+                ? "Simulated check-in unavailable outside the office radius"
+                : checkedIn
+                  ? "Simulated check-out: currently checked in at 9:41"
+                  : "Simulated check-in at the office"
+            }
+          >
+            <span>
+              {checkedIn
+                ? "Checked in · 9:41"
+                : inside
+                  ? "Check in now"
+                  : "Move inside to check in"}
+            </span>
+            {inside && (
+              <Icon name={checkedIn ? "check" : "arrowRight"} size={12} />
+            )}
+          </button>
+
+          <div className="phone-tabs" aria-hidden="true">
+            <span className="is-active" />
+            <span />
+            <span />
+            <span />
+          </div>
+        </div>
+      </motion.div>
     </div>
   );
 }
 
-function TravelPreview() {
+// Travel Explorer: the real site screenshot inside browser chrome, layered
+// with the real mobile screenshot. No generated or invented UI.
+const TravelMockup = memo(function TravelMockup() {
   return (
-    <div className="travel-media">
-      <img
-        className="travel-shot"
-        src="./art/travel-live.webp"
-        alt="Travel Explorer homepage: site navigation, a large hero headline reading “Explore the World, One Journey at a Time”, and two calls to action"
-        loading="lazy"
-        decoding="async"
-        width="1200"
-        height="750"
-      />
-      <span className="travel-phone" aria-hidden="true">
+    <div className="travel-stage">
+      <span className="travel-stage-glow" aria-hidden="true" />
+      <div className="browser">
+        <div className="browser-bar" aria-hidden="true">
+          <span className="browser-dots">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span className="browser-url">
+            <Icon name="lock" size={9} />
+            ahashaf.github.io/Travel-Explorer
+          </span>
+          <span className="browser-menu">
+            <i />
+            <i />
+            <i />
+          </span>
+        </div>
+        <div className="browser-view">
+          <img
+            className="travel-shot"
+            src="./art/travel-live.webp"
+            alt="Travel Explorer homepage: site navigation, a large hero headline reading “Explore the World, One Journey at a Time”, and two calls to action"
+            loading="lazy"
+            decoding="async"
+            width="1200"
+            height="750"
+          />
+        </div>
+      </div>
+      <div className="travel-device" aria-hidden="true">
+        <span className="travel-device-notch" />
         <img
           src="./art/travel-mobile.webp"
           alt=""
@@ -126,11 +265,13 @@ function TravelPreview() {
           width="390"
           height="780"
         />
+      </div>
+      <span className="media-tag">
+        <i aria-hidden="true" /> Live site
       </span>
-      <span className="media-tag">Live site</span>
     </div>
   );
-}
+});
 
 function ProjectDetails({ details }) {
   return (
@@ -161,44 +302,48 @@ function ProjectDetails({ details }) {
   );
 }
 
-function ProjectCard({ project, index, inside, setInside }) {
+function ProjectCard({
+  project,
+  index,
+  inside,
+  setInside,
+  checkedIn,
+  onCheckIn,
+}) {
   const live = Boolean(project.demo);
+  const geofence = project.preview === "geofence";
+  const announcement = !inside
+    ? "Simulated location: outside the office radius, 145 metres from the office."
+    : checkedIn
+      ? "Simulated location: inside the office radius, 32 metres from the office. Checked in at 9:41."
+      : "Simulated location: inside the office radius, 32 metres from the office. Not checked in.";
+
   return (
     <Reveal className="project-slot" delay={index * 110}>
-      <article className="project-card">
-        <a
-          className="project-media"
-          href={project.demo || project.source}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={
-            live
-              ? `Open the ${project.title} live demo in a new tab`
-              : `Open the ${project.title} repository in a new tab`
-          }
-        >
-          {project.preview === "geofence" ? (
-            <GeofencePreview inside={inside} />
+      <article
+        className={`project-card project-card--${geofence ? "geo" : "travel"}`}
+      >
+        <div className="project-media">
+          {geofence ? (
+            <GeoPhone
+              inside={inside}
+              checkedIn={checkedIn}
+              onCheckIn={onCheckIn}
+            />
           ) : (
-            <TravelPreview />
+            <TravelMockup />
           )}
-          <span className="media-open">
-            {live ? "Live demo" : "Repository"}
-            <Icon name="arrowUpRight" size={14} />
-          </span>
-        </a>
+        </div>
 
         <div className="project-body">
           <p className="project-stack">{project.kind}</p>
           <h3>{project.title}</h3>
           <p className="project-summary">{project.summary}</p>
 
-          {project.preview === "geofence" && (
+          {geofence && (
             <>
               <p className="sr-only" aria-live="polite">
-                {inside
-                  ? "Simulated location: inside the office radius, 32 metres from the office."
-                  : "Simulated location: outside the office radius, 145 metres from the office."}
+                {announcement}
               </p>
               <div
                 className="segmented"
@@ -272,7 +417,9 @@ function OpenSourceCard({ project, index }) {
       <article className={`os-card${project.featured ? " is-featured" : ""}`}>
         <div className="os-head">
           <div>
-            <p className="project-stack">{project.repo}</p>
+            <p className="project-stack">
+              <Icon name="gitBranch" size={12} /> {project.repo}
+            </p>
             <h3>{project.name}</h3>
             {project.programme && (
               <p className="os-programme">{project.programme}</p>
@@ -306,6 +453,9 @@ function OpenSourceCard({ project, index }) {
               rel="noreferrer"
               aria-label={`Pull request ${pr.number}: ${pr.title} (${pr.merged})`}
             >
+              <span className="pr-node" aria-hidden="true">
+                <Icon name="gitMerge" size={12} />
+              </span>
               <span className="pr-number">#{pr.number}</span>
               <span className="pr-title">{pr.title}</span>
               <span className="pr-status">
@@ -322,31 +472,128 @@ function OpenSourceCard({ project, index }) {
 }
 
 function App() {
-  const [theme, setTheme] = useState(() => read("studio-theme", "light"));
+  const [theme, setTheme] = useState(() => read("studio-theme", "dark"));
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState("");
   const [scrolled, setScrolled] = useState(false);
   const [inside, setInside] = useState(true);
+  const [checkedIn, setCheckedIn] = useState(false);
   const [globePaused, setGlobePaused] = useState(false);
+  const [indicator, setIndicator] = useState({
+    left: 0,
+    width: 0,
+    visible: false,
+  });
   const menuButton = useRef(null);
+  const navRef = useRef(null);
+  const reduceMotion = useReducedMotion();
+  const mergedPrs = openSource.reduce(
+    (total, project) => total + project.prs.length,
+    0,
+  );
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     save("studio-theme", theme);
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", theme === "dark" ? "#0c1014" : "#f4efe6");
+      ?.setAttribute("content", theme === "dark" ? "#0b1018" : "#f4efe6");
   }, [theme]);
 
+  // Single source of truth for the header state and the active section.
+  // Each scroll event reads the current scroll position directly, so rapid
+  // scrolling, interrupted smooth scrolls and anchor jumps all converge on the
+  // latest position. The reading line sits below the sticky header, the top
+  // zone always clears the indicator, and the bottom of the page selects the
+  // last section even when that section is shorter than the reading line.
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 8);
-      if (window.scrollY < 120) setActive("");
+    const sections = NAV_SECTIONS.map(([, id]) => document.getElementById(id)).filter(
+      Boolean,
+    );
+    const header = document.querySelector(".site-header");
+    const scroller = document.scrollingElement || document.documentElement;
+    const lastSection = sections[sections.length - 1] ?? null;
+    const update = () => {
+      const y = scroller.scrollTop;
+      const viewport = scroller.clientHeight || window.innerHeight;
+      const maxScroll = Math.max(0, scroller.scrollHeight - viewport);
+      setScrolled(y > 8);
+      if (y < 120) {
+        setActive("");
+        return;
+      }
+      const headerBottom = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+      const line = headerBottom + (viewport - headerBottom) * 0.35;
+      let current = "";
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= line) current = section.id;
+        else break;
+      }
+      // A short final section may never reach the reading line. Once the page
+      // is at the bottom (2px tolerance for fractional scroll positions) and
+      // the section is visible, it becomes active. Re-checked on layout
+      // dimension changes so late height shifts do not leave stale state.
+      if (
+        lastSection &&
+        current !== lastSection.id &&
+        y >= maxScroll - 2 &&
+        lastSection.getBoundingClientRect().top < viewport
+      ) {
+        current = lastSection.id;
+      }
+      setActive(current);
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    const layoutObserver = new ResizeObserver(update);
+    layoutObserver.observe(document.body);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      layoutObserver.disconnect();
+    };
   }, []);
+
+  // Sliding active-section pill. Its position is measured from the active
+  // link and animated with transform only.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const measure = () => {
+      const link = nav.querySelector('a[aria-current="true"]');
+      const desktop = window.matchMedia("(min-width: 860px)").matches;
+      if (!link || !desktop) {
+        setIndicator((prev) =>
+          prev.visible ? { ...prev, visible: false } : prev,
+        );
+        return;
+      }
+      const navRect = nav.getBoundingClientRect();
+      const rect = link.getBoundingClientRect();
+      const next = {
+        left: rect.left - navRect.left,
+        width: rect.width,
+        visible: true,
+      };
+      setIndicator((prev) =>
+        prev.visible === next.visible &&
+        Math.abs(prev.left - next.left) < 0.5 &&
+        Math.abs(prev.width - next.width) < 0.5
+          ? prev
+          : next,
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(nav);
+    window.addEventListener("resize", measure);
+    document.fonts?.ready.then(measure).catch(() => {});
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [active, menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -373,23 +620,28 @@ function App() {
     };
   }, [menuOpen]);
 
-  useEffect(() => {
-    const nodes = NAV_SECTIONS.map(([, id]) => document.getElementById(id)).filter(
-      Boolean,
-    );
-    if (!nodes.length || typeof IntersectionObserver === "undefined") return;
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    const commit = () => {
+      // Set the attribute synchronously so the view-transition snapshot sees
+      // the new palette before the next paint.
+      document.documentElement.dataset.theme = next;
+      setTheme(next);
+    };
+    if (document.startViewTransition && !reduceMotion) {
+      const transition = document.startViewTransition(() => flushSync(commit));
+      transition.ready.catch(() => {});
+      transition.finished.catch(() => {});
+      transition.updateCallbackDone.catch(() => {});
+    } else {
+      commit();
+    }
+  };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(entry.target.id);
-        });
-      },
-      { rootMargin: "-45% 0px -50% 0px", threshold: 0 },
-    );
-    nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
-  }, []);
+  const changeInside = (next) => {
+    setInside(next);
+    if (!next) setCheckedIn(false);
+  };
 
   return (
     <>
@@ -411,7 +663,17 @@ function App() {
             className="site-nav"
             data-open={menuOpen}
             aria-label="Portfolio sections"
+            ref={navRef}
           >
+            <span
+              className="nav-indicator"
+              aria-hidden="true"
+              style={{
+                width: `${indicator.width}px`,
+                transform: `translate3d(${indicator.left}px, 0, 0)`,
+                opacity: indicator.visible ? 1 : 0,
+              }}
+            />
             {NAV_SECTIONS.map(([label, id]) => (
               <a
                 key={id}
@@ -442,7 +704,7 @@ function App() {
                 theme === "dark" ? "light" : "dark"
               } theme`}
               title="Switch theme"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              onClick={toggleTheme}
             >
               <Icon name={theme === "dark" ? "sun" : "moon"} size={17} />
             </button>
@@ -538,11 +800,7 @@ function App() {
           </Reveal>
         </section>
 
-        <section
-          id="projects"
-          tabIndex={-1}
-          aria-labelledby="projects-title"
-        >
+        <section id="projects" tabIndex={-1} aria-labelledby="projects-title">
           <Heading
             index="01"
             id="projects-title"
@@ -556,7 +814,9 @@ function App() {
                 project={project}
                 index={index}
                 inside={inside}
-                setInside={setInside}
+                setInside={changeInside}
+                checkedIn={checkedIn}
+                onCheckIn={() => setCheckedIn((value) => !value)}
               />
             ))}
           </div>
@@ -573,6 +833,20 @@ function App() {
             title="Open-source contributions"
             description="Four merged pull requests across two upstream projects, reviewed and tested before merge."
           />
+          <Reveal className="os-stats">
+            <div>
+              <strong>{mergedPrs}</strong>
+              <span>merged pull requests</span>
+            </div>
+            <div>
+              <strong>{openSource.length}</strong>
+              <span>upstream repositories</span>
+            </div>
+            <div>
+              <strong>2</strong>
+              <span>open-source programmes</span>
+            </div>
+          </Reveal>
           <div className="os-grid">
             {openSource.map((project, index) => (
               <OpenSourceCard
@@ -585,21 +859,43 @@ function App() {
         </section>
 
         <section id="skills" tabIndex={-1} aria-labelledby="skills-title">
-          <Heading id="skills-title" index="03" title="Technical skills" />
+          <Heading
+            id="skills-title"
+            index="03"
+            title="Technical skills"
+            description="The languages, tools and platforms I use, grouped by where they fit in a build."
+          />
           <div className="skill-grid">
-            {areas.map((area, index) => (
+            {skills.map((group, index) => (
               <Reveal
-                key={area.title}
-                className="tile-slot"
-                delay={index * 90}
+                key={group.title}
+                className="skill-slot"
+                delay={(index % 3) * 70}
               >
-                <article className="tile">
-                  <span className="icon">
-                    <Icon name={area.icon} />
-                  </span>
-                  <h3>{area.title}</h3>
-                  <small>{area.meta}</small>
-                  <p>{area.body}</p>
+                <article
+                  className={`skill-group${group.learning ? " is-learning" : ""}`}
+                >
+                  <div className="skill-head">
+                    <span className="icon">
+                      <Icon name={group.icon} size={18} />
+                    </span>
+                    <h3>{group.title}</h3>
+                  </div>
+                  <p className="skill-body">{group.body}</p>
+                  <ul className="skill-list">
+                    {group.items.map((item) => (
+                      <li className="skill-item" key={item.name}>
+                        <span className="skill-logo">
+                          {item.logo ? (
+                            <Logo name={item.logo} size={20} />
+                          ) : (
+                            <Icon name={item.icon || "book"} size={16} />
+                          )}
+                        </span>
+                        <span>{item.name}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </article>
               </Reveal>
             ))}
@@ -712,7 +1008,7 @@ function App() {
                 target="_blank"
                 rel="noreferrer"
               >
-                <Icon name="badge" size={16} /> View badge wallet on Credly
+                <Logo name="credly" size={16} /> View badge wallet on Credly
                 <Icon name="arrowUpRight" size={14} />
               </a>
             </Reveal>
@@ -726,7 +1022,11 @@ function App() {
                 delay={(index % 2) * 60}
               >
                 <span className="cred-icon">
-                  <Icon name="badge" size={18} />
+                  {ISSUER_LOGOS[credential.issuer] ? (
+                    <Logo name={ISSUER_LOGOS[credential.issuer]} size={20} />
+                  ) : (
+                    <Icon name="badge" size={18} />
+                  )}
                 </span>
                 <div className="cred-copy">
                   <strong>{credential.name}</strong>
@@ -773,7 +1073,7 @@ function App() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <Icon name="badge" size={16} /> Credly badges
+                  <Logo name="credly" size={15} /> Credly badges
                 </a>
               )}
             </div>

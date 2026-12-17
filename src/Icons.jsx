@@ -1,6 +1,7 @@
 import React from "react";
 import {
   ArrowDown,
+  ArrowRight,
   ArrowUpRight,
   BadgeCheck,
   BookOpen,
@@ -10,11 +11,15 @@ import {
   Cloud,
   Code,
   Compass,
+  Database,
   Download,
   GitBranch,
+  GitCommitHorizontal,
+  GitMerge,
   GitPullRequest,
   GraduationCap,
   Languages,
+  Lock,
   MapPin,
   Menu,
   Monitor,
@@ -22,6 +27,7 @@ import {
   Pause,
   Play,
   School,
+  Sparkles,
   Sun,
   Users,
   X,
@@ -56,6 +62,12 @@ const icons = {
   chevronDown: ChevronDown,
   pause: Pause,
   play: Play,
+  arrowRight: ArrowRight,
+  database: Database,
+  commit: GitCommitHorizontal,
+  merge: GitMerge,
+  lock: Lock,
+  sparkles: Sparkles,
 };
 
 const brands = {

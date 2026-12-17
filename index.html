@@ -8,8 +8,18 @@
       name="description"
       content="Portfolio of Shafeeq Ahmad M, a second-year IT undergraduate building responsive web interfaces, practising C++, and contributing merged pull requests to open-source projects XAD and Cradle."
     />
-    <link rel="canonical" href="https://ahashaf.github.io/portfolio/" />
-    <meta name="theme-color" content="#f4efe6" />
+    <link rel="canonical" href="https://shafeeqit.vercel.app/" />
+    <meta name="theme-color" content="#0b1018" />
+    <script>
+      (function () {
+        try {
+          document.documentElement.dataset.theme =
+            localStorage.getItem("studio-theme") || "dark";
+        } catch (error) {
+          document.documentElement.dataset.theme = "dark";
+        }
+      })();
+    </script>
     <meta name="color-scheme" content="dark light" />
     <link rel="icon" href="./art/mark.svg" type="image/svg+xml" />
 
@@ -23,10 +33,10 @@
       property="og:description"
       content="Second-year IT undergraduate working in JavaScript, TypeScript and C++, with four merged pull requests across XAD and Cradle."
     />
-    <meta property="og:url" content="https://ahashaf.github.io/portfolio/" />
+    <meta property="og:url" content="https://shafeeqit.vercel.app/" />
     <meta
       property="og:image"
-      content="https://ahashaf.github.io/portfolio/art/social-card.png"
+      content="https://shafeeqit.vercel.app/art/social-card.png"
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -46,7 +56,7 @@
     />
     <meta
       name="twitter:image"
-      content="https://ahashaf.github.io/portfolio/art/social-card.png"
+      content="https://shafeeqit.vercel.app/art/social-card.png"
     />
     <meta
       name="twitter:image:alt"
@@ -58,8 +68,8 @@
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Shafeeq Ahmad M",
-        "url": "https://ahashaf.github.io/portfolio/",
-        "image": "https://ahashaf.github.io/portfolio/profile.jpg",
+        "url": "https://shafeeqit.vercel.app/",
+        "image": "https://shafeeqit.vercel.app/profile.jpg",
         "jobTitle": "Student developer",
         "description": "Second-year Information Technology undergraduate building responsive web interfaces in JavaScript and TypeScript, practising C++, and contributing to open-source projects.",
         "address": {
