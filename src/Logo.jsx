@@ -16,6 +16,8 @@ const colors = {
   amazonwebservices: "#ff9900",
   mongodb: "#47a248",
   linux: "#fcc624",
+  nodedotjs: "#5fa04e",
+  express: "#64748b",
   credly: "#ff6b4a",
 };
 
@@ -27,7 +29,6 @@ export default function Logo({ name, size = 18, className = "" }) {
       aria-hidden="true"
       className={`logo ${className}`}
       style={{
-        "--logo": url,
         "--brand": colors[name] ?? "currentColor",
         width: size,
         height: size,

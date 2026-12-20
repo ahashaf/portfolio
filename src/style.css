@@ -7,11 +7,7 @@
   /* Palette ------------------------------------------------- */
   --ember-700: #8f1f05;
   --ember-600: #c7330f; /* primary, safe as text on light glass */
-  --ember-500: #e14a24; /* fills and glows */
-  --ember-400: #f4784f;
   --obsidian: #14100d; /* secondary: pills, active states */
-  --amber: #f0a63c; /* accent: decorative glints only */
-  --accent-on-dark: #ff9d72;
 
   /* Semantic ------------------------------------------------ */
   --bg: #f4efe6;
@@ -357,48 +353,58 @@ svg {
 /* ============================================================
    Header and navigation
    ============================================================ */
+/* The header is only a sticky layer. The visible bar is one floating glass
+   pill that holds the brand, the links and the tools. */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 50;
-  /* Fallback first: a solid bar for engines without backdrop-filter. */
-  background: var(--bg);
-  border-bottom: 1px solid transparent;
+  padding-block: 0.7rem;
+  pointer-events: none;
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 60px;
+  padding: 0.35rem 0.45rem 0.35rem 0.8rem;
+  pointer-events: auto;
+  /* Fallback first: a solid tint for engines without backdrop-filter. */
+  background: var(--nav-solid);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--glass-shadow);
   transition:
     border-color 0.3s var(--ease),
     background 0.3s var(--ease),
     box-shadow 0.3s var(--ease);
 }
 
-/* The bar is sticky and translucent, so the hero, the cards and the aurora in
+/* The pill is translucent, so the hero, the cards and the aurora in
    body::before all scroll behind it: blur() has real content to sample. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .site-header {
+  .bar {
     background: var(--nav-tint);
-    border-bottom-color: var(--nav-rim);
-    box-shadow: inset 0 1px 0 var(--nav-edge);
+    border-color: var(--nav-rim);
+    box-shadow:
+      inset 0 1px 0 var(--nav-edge),
+      var(--glass-shadow);
     -webkit-backdrop-filter: blur(var(--nav-blur)) saturate(180%);
     backdrop-filter: blur(var(--nav-blur)) saturate(180%);
   }
 
-  .site-header[data-scrolled="true"] {
+  .site-header[data-scrolled="true"] .bar {
     background: var(--nav-tint-scrolled);
   }
 }
 
-.site-header[data-scrolled="true"] {
-  border-bottom-color: var(--line-soft);
+.site-header[data-scrolled="true"] .bar {
   box-shadow:
     inset 0 1px 0 var(--nav-edge),
-    0 18px 40px -34px rgba(58, 38, 24, 0.6);
-}
-
-.bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.65rem;
-  min-height: 62px;
+    0 22px 44px -28px rgba(30, 20, 12, 0.5);
 }
 
 .brand {
@@ -454,36 +460,46 @@ svg {
   transform: translateY(-1px);
 }
 
+/* Mobile menu: a rounded glass card under the pill. */
 .site-nav {
   position: absolute;
-  top: 100%;
+  top: calc(100% + 0.5rem);
   right: 0;
   left: 0;
   z-index: 2;
   display: grid;
   gap: 0.1rem;
   max-height: 0;
-  padding-inline: var(--gutter);
+  padding-inline: 0.65rem;
   overflow: hidden;
-  background: var(--glass-strong);
-  box-shadow: 0 24px 44px -32px rgba(58, 38, 24, 0.45);
+  pointer-events: none;
+  background: var(--nav-solid);
+  border: 1px solid transparent;
+  border-radius: 22px;
+  box-shadow: 0 24px 44px -30px rgba(58, 38, 24, 0.45);
   opacity: 0;
   visibility: hidden;
-  -webkit-backdrop-filter: blur(20px) saturate(var(--glass-sat));
-  backdrop-filter: blur(20px) saturate(var(--glass-sat));
   transition:
     max-height 0.4s var(--ease),
     opacity 0.25s var(--ease),
     visibility 0.25s;
 }
 
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-nav {
+    background: var(--glass-strong);
+    -webkit-backdrop-filter: blur(20px) saturate(var(--glass-sat));
+    backdrop-filter: blur(20px) saturate(var(--glass-sat));
+  }
+}
+
 .site-nav[data-open="true"] {
   max-height: 28rem;
-  padding-block: 0.35rem 0.9rem;
-  border-top: 1px solid var(--line-soft);
-  border-bottom: 1px solid var(--line-soft);
+  padding-block: 0.35rem 0.6rem;
+  border-color: var(--glass-border);
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
 }
 
 .site-nav a {
@@ -501,12 +517,13 @@ svg {
 }
 
 @media (min-width: 860px) {
-  /* Brand left, nav pill centred in the space between, tools right. */
+  /* Brand left, links centred in the space between, tools right. */
   .bar {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 1.25rem;
-    min-height: 74px;
+    min-height: 64px;
+    padding: 0.35rem 0.55rem 0.35rem 1.1rem;
   }
 
   .brand {
@@ -536,14 +553,17 @@ svg {
     max-height: none;
     margin-left: 0;
     justify-self: center;
-    padding: 0.28rem;
+    padding: 0.2rem;
     overflow: visible;
-    background: var(--glass);
-    border: 1px solid var(--glass-border);
+    pointer-events: auto;
+    background: transparent;
+    border: 0;
     border-radius: 999px;
-    box-shadow: var(--glass-inset), 0 16px 34px -28px rgba(58, 38, 24, 0.6);
+    box-shadow: none;
     opacity: 1;
     visibility: visible;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   .site-nav a {
@@ -572,7 +592,7 @@ svg {
   }
 }
 
-/* 860–1040px is the tightest fit for the centred pill. */
+/* 860–1040px is the tightest fit for the pill links. */
 @media (min-width: 860px) and (max-width: 1040px) {
   .site-nav a {
     padding: 0.42rem 0.55rem;
@@ -580,55 +600,34 @@ svg {
   }
 }
 
-/* Past 1040px the pill opens up a little so the labels are not crammed, but it
-   stops well short of the full header: stretching edge to edge left the links
-   marooned at opposite ends. */
+/* Past 1040px the links open up a little so the labels are not crammed, but
+   they stop short of the pill edges so the row still reads as one unit. */
 @media (min-width: 1040px) {
   .site-nav,
   .site-nav[data-open="true"] {
     width: min(100%, 32.5rem);
     justify-content: space-between;
-    padding: 0.3rem 0.5rem;
+    padding: 0.2rem 0.4rem;
   }
 }
 
-/* Below 860px the header and its menu are fully opaque. Backdrop blur is
-   removed rather than layered under an opaque paint: it cost GPU time on
-   phones and contributed nothing once the tint stopped showing through. */
 @media (max-width: 859.98px) {
-  .site-header,
-  .site-header[data-scrolled="true"] {
-    background: var(--nav-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    border-bottom-color: var(--line);
-    box-shadow: 0 10px 24px -22px rgba(30, 20, 12, 0.6);
-  }
-
   .bar {
     gap: 0.5rem;
-    min-height: 60px;
+    min-height: 56px;
+    padding: 0.35rem 0.45rem 0.35rem 0.75rem;
   }
 
   .icon-btn {
-    width: 44px;
-    height: 44px;
-  }
-
-  .site-nav,
-  .site-nav[data-open="true"] {
-    background: var(--nav-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: 0 24px 40px -30px rgba(30, 20, 12, 0.65);
+    width: 42px;
+    height: 42px;
   }
 
   .site-nav[data-open="true"] {
     max-height: min(30rem, calc(100dvh - 60px));
-    padding-block: 0.5rem 1rem;
+    padding-block: 0.45rem 0.75rem;
     overflow-y: auto;
     overscroll-behavior: contain;
-    border-bottom: 1px solid var(--line);
   }
 
   .site-nav a {
@@ -1317,36 +1316,6 @@ main > section:not(.hero) {
   text-decoration: none;
 }
 
-.media-open {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.36rem 0.55rem;
-  color: #fff;
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.03em;
-  background: rgba(8, 15, 22, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 999px;
-  opacity: 0;
-  transform: translateY(-6px);
-  backdrop-filter: blur(8px);
-  transition:
-    opacity 0.3s var(--ease),
-    transform 0.3s var(--ease);
-}
-
-.project-media:focus-visible .media-open,
-.project-card:hover .media-open {
-  opacity: 1;
-  transform: none;
-}
-
 .project-body {
   display: flex;
   flex: 1;
@@ -1531,321 +1500,11 @@ main > section:not(.hero) {
   background: var(--accent);
 }
 
-/* Geofence preview */
-.geo-media,
-.travel-media {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  transition: transform 0.6s var(--ease);
-}
-
-.geo-media {
-  background:
-    radial-gradient(120% 100% at 72% 18%, rgba(138, 180, 255, 0.12), transparent 58%),
-    linear-gradient(158deg, #16242f, #0c151d);
-}
-
-.geo-grid {
-  position: absolute;
-  inset: -25%;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
-  background-size: 38px 38px;
-  transform: rotate(-8deg);
-}
-
-.geo-block {
-  position: absolute;
-  background: rgba(255, 255, 255, 0.045);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 3px;
-}
-
-.geo-block--one {
-  left: 4%;
-  top: 24%;
-  width: 17%;
-  height: 16%;
-}
-
-.geo-block--two {
-  top: 15%;
-  right: 5%;
-  width: 13%;
-  height: 19%;
-}
-
-.geo-block--three {
-  bottom: 12%;
-  left: 7%;
-  width: 21%;
-  height: 13%;
-}
-
-.geo-block--four {
-  right: 6%;
-  bottom: 20%;
-  width: 11%;
-  height: 11%;
-}
-
-.geo-road {
-  position: absolute;
-  background: #1a2b38;
-  border-color: rgba(255, 255, 255, 0.06);
-  border-style: solid;
-}
-
-.geo-road--horizontal {
-  left: -12%;
-  right: -12%;
-  top: 63%;
-  height: 24px;
-  border-width: 1px 0;
-  transform: rotate(-7deg);
-}
-
-.geo-road--vertical {
-  top: -12%;
-  bottom: -12%;
-  left: 27%;
-  width: 20px;
-  border-width: 0 1px;
-  transform: rotate(7deg);
-}
-
-.geo-radius {
-  position: absolute;
-  left: 47%;
-  top: 57%;
-  width: 58%;
-  aspect-ratio: 1;
-  border: 1.5px dashed rgba(240, 166, 60, 0.7);
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(240, 166, 60, 0.18),
-    rgba(240, 166, 60, 0.05) 68%,
-    transparent
-  );
-  transform: translate(-50%, -50%);
-}
-
-.geo-radius--pulse {
-  border: 1px solid rgba(240, 166, 60, 0.55);
-  background: none;
-  animation: geo-pulse 3.6s var(--ease) infinite;
-}
-
-@keyframes geo-pulse {
-  0% {
-    opacity: 0.7;
-    transform: translate(-50%, -50%) scale(0.94);
-  }
-  70%,
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(1.12);
-  }
-}
-
-.geo-office {
-  position: absolute;
-  left: 47%;
-  top: 57%;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  color: var(--accent-ink);
-  background: var(--accent);
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.8);
-}
-
-.geo-marker {
-  position: absolute;
-  z-index: 2;
-  width: 13px;
-  height: 13px;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: #8fe3b0;
-  box-shadow: 0 0 0 4px rgba(143, 227, 176, 0.18);
-  transform: translate(-50%, -50%);
-  transition:
-    left 0.55s var(--ease),
-    top 0.55s var(--ease),
-    background 0.3s,
-    box-shadow 0.3s;
-}
-
-.geo-marker.is-inside {
-  left: 53%;
-  top: 62%;
-}
-
-.geo-marker.is-outside {
-  left: 84%;
-  top: 35%;
-  background: #ffb08a;
-  box-shadow: 0 0 0 4px rgba(255, 176, 138, 0.18);
-}
-
-.geo-hud {
-  position: absolute;
-  inset: 0.65rem 0.65rem auto;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-}
-
-.geo-hud-title,
-.geo-state {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.32rem 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  line-height: 1.2;
-  white-space: nowrap;
-  color: #e9eef4;
-  background: rgba(8, 15, 22, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-  backdrop-filter: blur(6px);
-}
-
-.geo-hud-title em {
-  padding: 0.05rem 0.25rem;
-  color: var(--accent-on-dark);
-  font-size: 0.55rem;
-  font-style: normal;
-  letter-spacing: 0.08em;
-  border: 1px solid rgba(240, 166, 60, 0.55);
-  border-radius: 4px;
-}
-
-.geo-state {
-  position: absolute;
-  right: 0.7rem;
-  bottom: 0.6rem;
-  z-index: 3;
-  font-size: 0.6rem;
-  letter-spacing: 0.02em;
-}
-
-.geo-state.is-in {
-  color: #a8ecc4;
-  border-color: rgba(143, 227, 176, 0.35);
-}
-
-.geo-state.is-out {
-  color: #ffc9ae;
-  border-color: rgba(255, 176, 138, 0.35);
-}
-
-.geo-legend {
-  position: absolute;
-  bottom: 0.65rem;
-  left: 0.75rem;
-  color: rgba(233, 238, 244, 0.62);
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.04em;
-}
-
-.geo-legend::before {
-  content: "";
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-right: 0.35rem;
-  border: 1px dashed currentColor;
-  border-radius: 50%;
-  vertical-align: 1px;
-}
-
-/* Travel preview: a real screenshot of the live site, with a phone capture
-   inset so the responsive layout is visible without opening the demo. */
-.travel-media {
-  background: #0d2b32;
-}
-
-.travel-media .travel-shot {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
-  transition: transform 0.6s var(--ease);
-}
-
-.travel-phone {
-  position: absolute;
-  bottom: 5%;
-  right: 4%;
-  z-index: 2;
-  display: block;
-  width: 18%;
-  aspect-ratio: 9 / 19;
-  overflow: hidden;
-  background: #0d2b32;
-  border: 3px solid rgba(12, 20, 26, 0.85);
-  border-radius: 12px;
-  box-shadow: 0 16px 30px -12px rgba(0, 0, 0, 0.7);
-}
-
-.travel-phone img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
-}
-
-.media-tag {
-  position: absolute;
-  bottom: 0.65rem;
-  left: 0.7rem;
-  z-index: 3;
-  padding: 0.26rem 0.5rem;
-  color: #f3f7f8;
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  background: rgba(8, 15, 22, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 999px;
-}
-
-@media (max-width: 420px) {
-  .travel-phone {
-    width: 22%;
-    right: 3.5%;
-  }
-}
-
 @media (hover: hover) {
   .project-card:hover {
     transform: translateY(-4px);
     border-color: color-mix(in srgb, var(--accent) 38%, var(--line));
     box-shadow: var(--shadow);
-  }
-
-  .project-card:hover .travel-media .travel-shot {
-    transform: scale(1.03);
-  }
-
-  .project-card:hover .geo-media {
-    transform: scale(1.03);
   }
 }
 
@@ -1865,28 +1524,9 @@ main > section:not(.hero) {
 /* ============================================================
    Open source and skills
    ============================================================ */
-.pairs,
 .skill-grid {
   display: grid;
   gap: 1rem;
-}
-
-.tile-slot {
-  display: flex;
-}
-
-.tile {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding: 1.25rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  transition:
-    transform 0.3s var(--ease),
-    border-color 0.3s,
-    box-shadow 0.3s;
 }
 
 .icon {
@@ -1927,55 +1567,6 @@ main > section:not(.hero) {
 .skill-grid .reveal.is-visible .icon {
   animation: tile-icon-in 0.6s var(--ease) both;
   animation-delay: calc(var(--reveal-delay, 0ms) + 140ms);
-}
-
-.tile h3 {
-  font-size: 1.12rem;
-}
-
-.tile small {
-  display: block;
-  margin: 0.2rem 0 0.55rem;
-  color: var(--accent);
-  font-size: 0.68rem;
-  letter-spacing: 0.02em;
-}
-
-.tile p {
-  margin-bottom: 1rem;
-  font-size: 0.92rem;
-}
-
-.tile > .text-link,
-.tile > .pr {
-  margin-top: auto;
-}
-
-.tile .text-link {
-  align-self: flex-start;
-}
-
-.pr {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-@media (hover: hover) {
-  .tile:hover {
-    transform: translateY(-3px);
-    border-color: color-mix(in srgb, var(--accent) 32%, var(--line));
-  }
-
-  .skill-grid .tile:hover .icon {
-    color: var(--accent-ink);
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-
-  .skill-grid .tile:hover .icon svg {
-    transform: rotate(-6deg) scale(1.06);
-  }
 }
 
 /* ============================================================
@@ -2116,14 +1707,9 @@ main > section:not(.hero) {
 }
 
 @media (min-width: 760px) {
-  .pairs,
   .skill-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.15rem;
-  }
-
-  .tile {
-    padding: 1.5rem;
   }
 
   .os-card {
@@ -2538,12 +2124,9 @@ main > section:not(.hero) {
 /* ============================================================
    Glass layer
    One recipe, applied to the components that already own a
-   surface. The same declarations are exposed as utilities
-   (.glass, .glass-strong) for any new markup.
+   surface.
    ============================================================ */
-.glass,
 .project-card,
-.tile,
 .cred,
 .contact-panel,
 .segmented,
@@ -2558,9 +2141,7 @@ main > section:not(.hero) {
 /* Frosted face: light pools along the top edge and clears by mid-surface, so
    the pane reads as glass rather than a flat translucent box. The gradient is
    a background-image over the rgba() tint, which stays the base coat. */
-.glass,
 .project-card,
-.tile,
 .cred {
   background:
     linear-gradient(
@@ -2571,9 +2152,7 @@ main > section:not(.hero) {
     var(--glass);
 }
 
-:root[data-theme="dark"] .glass,
 :root[data-theme="dark"] .project-card,
-:root[data-theme="dark"] .tile,
 :root[data-theme="dark"] .cred {
   background:
     linear-gradient(
@@ -2586,9 +2165,7 @@ main > section:not(.hero) {
 
 /* Positioning lives here so .skip (fixed) and .globe-chip (absolute) keep
    their own placement. */
-.glass,
 .project-card,
-.tile,
 .cred,
 .contact-panel,
 .segmented,
@@ -2596,9 +2173,7 @@ main > section:not(.hero) {
   position: relative;
 }
 
-.glass,
 .project-card,
-.tile,
 .cred,
 .contact-panel {
   box-shadow: var(--glass-shadow), var(--glass-inset);
@@ -2633,9 +2208,7 @@ main > section:not(.hero) {
 
 /* Blur is the whole trick, so only ask for it where it exists. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass,
   .project-card,
-  .tile,
   .cred,
   .globe-panel,
   .contact-panel,
@@ -2667,7 +2240,6 @@ main > section:not(.hero) {
 /* 1px gradient rim: light catches one corner, fades, returns. */
 @supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
   .project-card::before,
-  .tile::before,
   .cred::before,
   .contact-panel::before {
     content: "";
@@ -2721,8 +2293,7 @@ main > section:not(.hero) {
     transform: translateX(125%);
   }
 
-  .project-card:hover,
-  .tile:hover {
+  .project-card:hover {
     border-color: color-mix(in srgb, var(--accent) 34%, var(--glass-border));
     box-shadow:
       0 40px 70px -34px rgba(58, 38, 24, 0.52),
@@ -2840,24 +2411,10 @@ main > section:not(.hero) {
 
 /* ============================================================
    Mobile navigation contrast (final overrides)
-   The opaque bar and menu below 860px must win over the glass
-   rules above, including the active-link "lens" treatment.
+   The active-link treatment in the mobile menu must win over the
+   glass rules above.
    ============================================================ */
 @media (max-width: 859.98px) {
-  .site-header,
-  .site-header[data-scrolled="true"] {
-    background: var(--nav-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-
-  .site-nav,
-  .site-nav[data-open="true"] {
-    background: var(--nav-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-
   .site-nav a[aria-current="true"],
   .site-nav a[aria-current="true"]:hover {
     color: var(--accent-strong);
@@ -2869,10 +2426,25 @@ main > section:not(.hero) {
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .site-header,
+  .bar {
+    background: var(--nav-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Increase Contrast: stronger fills and borders on the glass. */
+@media (prefers-contrast: more) {
+  .bar,
+  .site-header[data-scrolled="true"] .bar {
+    background: var(--nav-solid);
+    border-color: var(--ink);
+  }
+}
+
+@media (max-width: 859.98px) and (prefers-reduced-transparency: reduce) {
   .site-nav,
-  .site-nav[data-open="true"],
-  .site-header[data-scrolled="true"] {
+  .site-nav[data-open="true"] {
     background: var(--nav-solid);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -2915,23 +2487,37 @@ main > section:not(.hero) {
   .site-nav,
   .site-nav[data-open="true"] {
     position: relative;
+    top: auto;
+    right: auto;
+    left: auto;
     isolation: isolate;
   }
 
+  /* Active link: a glass lens inside the glass pill. A thin translucent fill
+     picks up the colour of the page behind it, with a bright top edge, a
+     soft bottom edge and its own blur so it stays distinct from the bar. */
   .nav-indicator {
     position: absolute;
-    top: 0.3rem;
-    bottom: 0.3rem;
+    top: 0.12rem;
+    bottom: 0.12rem;
     left: 0;
     z-index: 0;
     display: block;
+    border: 1px solid rgba(255, 255, 255, 0.72);
     border-radius: 999px;
     pointer-events: none;
-    background: var(--glass-strong);
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.88) 0%,
+      rgba(255, 255, 255, 0.68) 52%,
+      rgba(255, 255, 255, 0.8) 100%
+    );
     box-shadow:
-      inset 0 0 0 1px var(--glass-highlight),
-      inset 0 1px 0 rgba(255, 255, 255, 0.5),
-      0 8px 18px -14px rgba(0, 0, 0, 0.55);
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -1px 0 rgba(27, 21, 18, 0.08),
+      0 8px 18px -12px rgba(58, 38, 24, 0.38);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
     transition:
       transform 0.32s var(--ease-out),
       width 0.32s var(--ease-out),
@@ -2939,19 +2525,27 @@ main > section:not(.hero) {
     will-change: transform;
   }
 
+  /* Dark theme: a smoked glass lens. The dark underlay keeps the white label
+     readable even when bright content scrolls behind the bar; the white
+     sheen on top keeps the glass look. */
   :root[data-theme="dark"] .nav-indicator {
+    border-color: rgba(255, 255, 255, 0.24);
     background:
       linear-gradient(
-        158deg,
-        rgba(255, 255, 255, 0.18),
-        rgba(255, 255, 255, 0) 62%
+        180deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(255, 255, 255, 0.04) 14%,
+        rgba(255, 255, 255, 0.06) 52%,
+        rgba(255, 255, 255, 0.12) 100%
       ),
-      var(--glass-strong);
+      linear-gradient(
+        rgba(17, 24, 35, 0.66),
+        rgba(17, 24, 35, 0.66)
+      );
     box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.16),
-      inset 0 1px 0 rgba(255, 255, 255, 0.22),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.34),
-      0 12px 24px -18px rgba(0, 0, 0, 0.85);
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.36),
+      0 12px 24px -16px rgba(0, 0, 0, 0.8);
   }
 
   .site-nav a {
@@ -2968,15 +2562,43 @@ main > section:not(.hero) {
   }
 }
 
+/* Accessibility states for the active glass lens. Placed after the base
+   rules so they win at the same specificity. */
+@media (prefers-reduced-transparency: reduce) {
+  .nav-indicator {
+    background: #ffffff;
+    border-color: var(--line);
+    box-shadow: 0 6px 14px -10px rgba(30, 20, 12, 0.4);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  :root[data-theme="dark"] .nav-indicator {
+    background: #1a2431;
+    border-color: var(--line);
+    box-shadow: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .nav-indicator {
+    background: rgba(255, 255, 255, 0.94);
+    border-color: rgba(27, 21, 18, 0.6);
+  }
+
+  :root[data-theme="dark"] .nav-indicator {
+    background: rgba(13, 20, 30, 0.92);
+    border-color: rgba(255, 255, 255, 0.75);
+  }
+}
+
 @media (max-width: 859.98px) {
   .site-nav,
   .site-nav[data-open="true"] {
     height: auto;
     max-height: none;
-    padding-block: 0.55rem 1rem;
+    padding-block: 0.45rem 0.75rem;
     overflow: visible;
-    border-top: 1px solid var(--line-soft);
-    border-bottom: 1px solid var(--line);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -3591,32 +3213,258 @@ main > section:not(.hero) {
   translate: -50% 0;
 }
 
-.media-tag {
+/* --- Namma Seva: real app screens + glass badge ------------- */
+.namma-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(64% 74% at 84% 8%, rgba(15, 148, 136, 0.34), transparent 62%),
+    radial-gradient(52% 58% at 10% 92%, rgba(255, 122, 69, 0.26), transparent 68%),
+    linear-gradient(152deg, #101c26 0%, #081116 64%, #060b10 100%);
+}
+
+.namma-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 34px 34px;
+  -webkit-mask-image: radial-gradient(72% 72% at 50% 52%, #000 18%, transparent 82%);
+  mask-image: radial-gradient(72% 72% at 50% 52%, #000 18%, transparent 82%);
+}
+
+.namma-stage-glow {
+  position: absolute;
+  top: -26%;
+  right: -10%;
+  z-index: 0;
+  width: 66%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(13, 148, 136, 0.34), transparent 66%);
+  filter: blur(12px);
+  pointer-events: none;
+}
+
+.namma-ghost {
+  position: absolute;
+  z-index: 0;
+  width: 86%;
+  aspect-ratio: 16 / 10.8;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 12px;
+  background: linear-gradient(
+    158deg,
+    rgba(255, 255, 255, 0.09),
+    rgba(255, 255, 255, 0.015)
+  );
+  box-shadow: 0 18px 36px -24px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+
+.namma-ghost--one {
+  transform: translate(4%, -3.5%) rotate(2.4deg) scale(0.96);
+}
+
+.namma-ghost--two {
+  transform: translate(-3%, 2.5%) rotate(-2.1deg) scale(0.94);
+  opacity: 0.7;
+}
+
+.namma-browser {
+  width: 86%;
+  transform: perspective(1200px) rotateY(-4deg) rotateX(1.5deg);
+}
+
+.namma-view {
+  aspect-ratio: 16 / 10;
+  background: #f6f7f8;
+}
+
+.browser-view .namma-shot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  will-change: transform, opacity;
+}
+
+.namma-badge-lens,
+.namma-badge-label {
   position: absolute;
   top: 7%;
-  left: 6%;
+  left: 5.5%;
+  width: 13.8rem;
+  height: 2.35rem;
+  border-radius: 999px;
+}
+
+.namma-badge-lens {
   z-index: 3;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.18),
+      rgba(255, 255, 255, 0.03) 46%,
+      rgba(8, 13, 20, 0.24) 100%
+    ),
+    rgba(7, 17, 15, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 10px 22px -12px rgba(0, 0, 0, 0.8);
+  -webkit-backdrop-filter: blur(11px) saturate(155%);
+  backdrop-filter: blur(11px) saturate(155%);
+  pointer-events: none;
+}
+
+.namma-badge-label {
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  padding-inline: 0.6rem;
+  color: #fff;
+  font-size: 0.71rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.9),
+    0 0 10px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+/* Attribution and stack chips keep the team context and logos scannable. */
+.project-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  margin: -0.1rem 0 0.8rem;
+}
+
+.project-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.27rem 0.55rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  line-height: 1.25;
+  letter-spacing: 0.035em;
+  background: var(--bg-soft);
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+}
+
+.project-tag--team {
+  color: var(--accent-strong);
+  font-weight: 600;
+  background: var(--accent-soft);
+  border-color: var(--line);
+}
+
+.segmented.namma-screens {
+  display: flex;
+  width: 100%;
+  margin: 0.15rem 0 0.5rem;
+}
+
+.namma-screens button {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  white-space: nowrap;
+}
+
+.namma-caption {
+  margin: 0 0 0.85rem;
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+}
+
+.project-logos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 0.95rem;
+  padding: 0;
+  list-style: none;
+}
+
+.project-logos li {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.34rem 0.55rem;
-  color: #fff;
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.05em;
-  background: rgba(8, 15, 22, 0.66);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 999px;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  padding: 0.26rem 0.5rem;
+  color: var(--muted);
+  font-size: 0.67rem;
+  line-height: 1.2;
+  background: var(--bg-soft);
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
 }
 
-.media-tag i {
-  width: 5px;
-  height: 5px;
-  background: #6fe0a0;
-  border-radius: 50%;
-  box-shadow: 0 0 0 3px rgba(111, 224, 160, 0.18);
+@media (prefers-reduced-transparency: reduce) {
+  .namma-badge-lens {
+    background: #101a1d;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .namma-browser {
+    width: 88%;
+    transform: perspective(1200px) rotateY(-3deg) rotateX(1deg);
+  }
+
+  .namma-badge-lens,
+  .namma-badge-label {
+    top: 6%;
+    left: 5%;
+    width: 12.5rem;
+    height: 2.2rem;
+  }
+
+  .namma-badge-label {
+    font-size: 0.65rem;
+  }
+}
+
+/* Two featured cards sit together; Travel Explorer closes the grid in a
+   full-width row so the third card never leaves an empty column. */
+@media (min-width: 900px) {
+  .project-slot--travel {
+    grid-column: 1 / -1;
+  }
+
+  .project-card--travel {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+
+  .project-card--travel .project-media {
+    height: 100%;
+    min-height: 390px;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -3647,9 +3495,6 @@ main > section:not(.hero) {
     font-size: 0.46rem;
   }
 
-  .media-tag {
-    font-size: 0.54rem;
-  }
 }
 
 /* --- Skills: categories with logos ------------------------- */
@@ -3888,6 +3733,7 @@ main > section:not(.hero) {
   .phone,
   .browser,
   .travel-device,
+  .namma-shot,
   .skill-item {
     transition: none;
   }
@@ -3924,4 +3770,413 @@ main > section:not(.hero) {
    the bottom of stretched cards. */
 .skill-list {
   margin: 0;
+}
+
+/* ============================================================
+   Liquid glass layer
+   A lens-like finish across the glass surfaces: a bright rim,
+   a pooled top highlight, a lower refraction glow and a more
+   saturated blur. The navigation pill gets the strongest pass.
+   ============================================================ */
+:root {
+  --liquid-sheen: rgba(255, 255, 255, 0.78);
+  --liquid-sheen-soft: rgba(255, 255, 255, 0.2);
+  --liquid-refract: rgba(255, 255, 255, 0.48);
+  --liquid-shade: rgba(27, 21, 18, 0.14);
+  --liquid-rim: rgba(255, 255, 255, 0.9);
+  --liquid-ring: rgba(255, 255, 255, 0.34);
+  --liquid-bg-strong: rgba(255, 252, 247, 0.8);
+  --liquid-blur: 22px;
+  --liquid-sat: 195%;
+
+  --glass-inset:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.3),
+    inset 0 12px 20px -16px rgba(255, 255, 255, 0.8),
+    inset 0 -12px 20px -16px rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(27, 21, 18, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.86);
+  --glass-sat: 190%;
+}
+
+:root[data-theme="dark"] {
+  --liquid-sheen: rgba(255, 255, 255, 0.24);
+  --liquid-sheen-soft: rgba(255, 255, 255, 0.06);
+  --liquid-refract: rgba(145, 190, 235, 0.16);
+  --liquid-shade: rgba(0, 0, 0, 0.46);
+  --liquid-rim: rgba(255, 255, 255, 0.34);
+  --liquid-ring: rgba(255, 255, 255, 0.12);
+  --liquid-bg-strong: rgba(15, 23, 34, 0.78);
+  --liquid-blur: 24px;
+  --liquid-sat: 185%;
+
+  --glass-inset:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 12px 20px -16px rgba(255, 255, 255, 0.18),
+    inset 0 -12px 20px -16px rgba(120, 165, 215, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.42);
+  --glass-border: rgba(255, 255, 255, 0.22);
+  --glass-sat: 185%;
+}
+
+.bar {
+  isolation: isolate;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .bar,
+  .site-header[data-scrolled="true"] .bar {
+    background:
+      linear-gradient(
+        180deg,
+        var(--liquid-sheen-soft) 0%,
+        transparent 34%,
+        transparent 68%,
+        var(--liquid-refract) 100%
+      ),
+      var(--nav-tint);
+    border-color: var(--liquid-rim);
+    box-shadow:
+      inset 0 1px 0 var(--nav-edge),
+      inset 0 0 0 1px var(--liquid-ring),
+      inset 0 14px 22px -18px var(--liquid-sheen),
+      inset 0 -14px 22px -18px var(--liquid-refract),
+      0 0 0 1px var(--liquid-shade),
+      0 22px 46px -24px rgba(6, 10, 16, 0.5);
+    -webkit-backdrop-filter: blur(var(--liquid-blur)) saturate(var(--liquid-sat)) brightness(1.04);
+    backdrop-filter: blur(var(--liquid-blur)) saturate(var(--liquid-sat)) brightness(1.04);
+  }
+
+  .site-header[data-scrolled="true"] .bar {
+    background:
+      linear-gradient(
+        180deg,
+        var(--liquid-sheen-soft) 0%,
+        transparent 34%,
+        transparent 66%,
+        var(--liquid-refract) 100%
+      ),
+      var(--nav-tint-scrolled);
+  }
+
+  :root[data-theme="dark"] .bar,
+  :root[data-theme="dark"] .site-header[data-scrolled="true"] .bar {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.36),
+      inset 0 0 0 1px var(--liquid-ring),
+      inset 0 14px 22px -18px rgba(255, 255, 255, 0.2),
+      inset 0 -14px 22px -18px rgba(120, 170, 220, 0.16),
+      0 0 0 1px rgba(0, 0, 0, 0.35),
+      0 24px 48px -24px rgba(0, 0, 0, 0.9);
+  }
+
+  .bar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(82% 160% at 12% -48%, var(--liquid-sheen) 0%, transparent 48%),
+      linear-gradient(102deg, transparent 26%, var(--liquid-sheen-soft) 44%, transparent 58%);
+    opacity: 0.65;
+  }
+
+  /* The active section is a smaller lens inside the pill. */
+  @media (min-width: 860px) {
+    .nav-indicator {
+      overflow: hidden;
+      border-color: var(--liquid-rim);
+      background:
+        radial-gradient(110% 170% at 20% -40%, var(--liquid-sheen) 0%, transparent 52%),
+        linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.84) 0%,
+          rgba(255, 255, 255, 0.58) 52%,
+          rgba(255, 255, 255, 0.78) 100%
+        );
+      box-shadow:
+        inset 0 1px 0 #fff,
+        inset 0 0 0 1px rgba(255, 255, 255, 0.46),
+        inset 0 -9px 14px -10px rgba(255, 255, 255, 0.85),
+        inset 0 -2px 4px -2px rgba(27, 21, 18, 0.18),
+        0 0 0 1px rgba(27, 21, 18, 0.08),
+        0 10px 22px -14px rgba(58, 38, 24, 0.55);
+      -webkit-backdrop-filter: blur(18px) saturate(195%) brightness(1.06);
+      backdrop-filter: blur(18px) saturate(195%) brightness(1.06);
+    }
+
+    :root[data-theme="dark"] .nav-indicator {
+      border-color: var(--liquid-rim);
+      background:
+        radial-gradient(110% 170% at 20% -40%, rgba(255, 255, 255, 0.28) 0%, transparent 54%),
+        linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.17) 0%,
+          rgba(255, 255, 255, 0.04) 48%,
+          rgba(255, 255, 255, 0.1) 100%
+        ),
+        rgba(17, 24, 35, 0.64);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+        inset 0 -8px 14px -10px rgba(255, 255, 255, 0.16),
+        inset 0 -2px 4px -2px rgba(0, 0, 0, 0.48),
+        0 12px 26px -16px rgba(0, 0, 0, 0.85);
+    }
+
+    .nav-indicator::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      right: 9%;
+      left: 9%;
+      height: 44%;
+      border-radius: 999px;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), transparent);
+      opacity: 0.55;
+    }
+
+    :root[data-theme="dark"] .nav-indicator::after {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), transparent);
+      opacity: 0.6;
+    }
+  }
+
+  @media (max-width: 859.98px) {
+    .site-nav[data-open="true"] {
+      background:
+        linear-gradient(
+          180deg,
+          var(--liquid-sheen-soft) 0%,
+          transparent 32%,
+          transparent 70%,
+          var(--liquid-refract) 100%
+        ),
+        var(--liquid-bg-strong);
+      border-color: var(--liquid-rim);
+      box-shadow:
+        inset 0 1px 0 var(--nav-edge),
+        inset 0 0 0 1px var(--liquid-ring),
+        0 26px 48px -28px rgba(6, 10, 16, 0.55);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      backdrop-filter: blur(24px) saturate(190%);
+    }
+
+    :root[data-theme="dark"] .site-nav[data-open="true"] {
+      background:
+        linear-gradient(
+          180deg,
+          var(--liquid-sheen-soft) 0%,
+          transparent 32%,
+          transparent 70%,
+          var(--liquid-refract) 100%
+        ),
+        var(--liquid-bg-strong);
+      border-color: var(--liquid-rim);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        inset 0 0 0 1px var(--liquid-ring),
+        0 26px 48px -28px rgba(0, 0, 0, 0.85);
+    }
+  }
+
+  /* The remaining panels share the same lens recipe. */
+  .os-card,
+  .skill-group {
+    position: relative;
+    background:
+      linear-gradient(
+        180deg,
+        var(--liquid-sheen-soft) 0%,
+        transparent 38%,
+        transparent 72%,
+        var(--liquid-refract) 100%
+      ),
+      var(--glass);
+    border-color: var(--glass-border);
+    box-shadow: var(--glass-shadow), var(--glass-inset);
+    -webkit-backdrop-filter: blur(var(--liquid-blur)) saturate(var(--glass-sat));
+    backdrop-filter: blur(var(--liquid-blur)) saturate(var(--glass-sat));
+  }
+
+  :root[data-theme="dark"] .os-card,
+  :root[data-theme="dark"] .skill-group {
+    background:
+      linear-gradient(
+        180deg,
+        var(--liquid-sheen-soft) 0%,
+        transparent 38%,
+        transparent 72%,
+        var(--liquid-refract) 100%
+      ),
+      var(--glass);
+  }
+
+  .os-card.is-featured,
+  :root[data-theme="dark"] .os-card.is-featured {
+    background:
+      radial-gradient(120% 100% at 100% 0%, var(--accent-soft), transparent 55%),
+      linear-gradient(
+        180deg,
+        var(--liquid-sheen-soft) 0%,
+        transparent 38%,
+        transparent 72%,
+        var(--liquid-refract) 100%
+      ),
+      var(--glass);
+    border-color: color-mix(in srgb, var(--accent) 34%, var(--glass-border));
+  }
+
+  .segmented button[aria-pressed="true"] {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.28),
+      0 8px 16px -12px rgba(15, 11, 9, 0.9);
+  }
+
+  :root[data-theme="dark"] .segmented button[aria-pressed="true"] {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.38),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.3),
+      0 10px 22px -14px rgba(242, 96, 58, 0.9);
+  }
+}
+
+/* Accessibility states sit last so they win over the liquid pass. */
+@media (prefers-reduced-transparency: reduce) {
+  .bar,
+  .site-header[data-scrolled="true"] .bar,
+  .site-nav,
+  .site-nav[data-open="true"],
+  :root[data-theme="dark"] .site-nav[data-open="true"] {
+    background: var(--nav-solid);
+    border-color: var(--line);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .bar::before,
+  .nav-indicator::after {
+    display: none;
+  }
+
+  .nav-indicator {
+    background: #ffffff;
+    border-color: var(--line);
+    box-shadow: 0 6px 14px -10px rgba(30, 20, 12, 0.4);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  :root[data-theme="dark"] .nav-indicator {
+    background: #1a2431;
+    border-color: var(--line);
+    box-shadow: none;
+  }
+
+  .project-card,
+  .cred,
+  .globe-panel,
+  .contact-panel,
+  .segmented,
+  .btn-ghost,
+  .icon-btn,
+  .skip,
+  .globe-chip,
+  .os-card,
+  .skill-group {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .bar,
+  .site-header[data-scrolled="true"] .bar,
+  .site-nav,
+  .site-nav[data-open="true"],
+  :root[data-theme="dark"] .site-nav[data-open="true"] {
+    background: var(--bg);
+    border-color: var(--ink);
+    box-shadow: 0 0 0 1px var(--ink);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .bar::before,
+  .nav-indicator::after {
+    display: none;
+  }
+
+  .nav-indicator {
+    background: #ffffff;
+    border-color: var(--ink);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  :root[data-theme="dark"] .nav-indicator {
+    background: #1a2431;
+    border-color: #ffffff;
+  }
+}
+
+/* ============================================================
+   Custom cursor
+   Enabled by Cursor.jsx only on fine pointers with motion allowed.
+   ============================================================ */
+.cursor-dot,
+.cursor-ring {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
+
+  html.has-custom-cursor .cursor-dot,
+  html.has-custom-cursor .cursor-ring {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    display: block;
+    pointer-events: none;
+    border-radius: 50%;
+    opacity: 0;
+  }
+
+  .cursor-dot {
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    background: var(--accent);
+  }
+
+  .cursor-ring {
+    width: 30px;
+    height: 30px;
+    margin: -15px 0 0 -15px;
+    border: 1.5px solid color-mix(in srgb, var(--accent) 70%, transparent);
+    transition:
+      border-color 0.2s var(--ease),
+      background 0.2s var(--ease);
+  }
+
+  html.has-custom-cursor[data-cursor] .cursor-dot,
+  html.has-custom-cursor[data-cursor] .cursor-ring {
+    opacity: 1;
+  }
+
+  html.has-custom-cursor[data-cursor="hover"] .cursor-ring {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
 }

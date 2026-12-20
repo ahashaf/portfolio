@@ -2,6 +2,7 @@ import React, { memo, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
+import Cursor from "./Cursor.jsx";
 import Icon from "./Icons.jsx";
 import Logo from "./Logo.jsx";
 import Reveal from "./Reveal.jsx";
@@ -33,6 +34,37 @@ const ISSUER_LOGOS = {
   MongoDB: "mongodb",
   "AWS Academy": "amazonwebservices",
 };
+
+// Real screens captured from the Namma Seva demo with the sample citizen account.
+const NAMMA_SCREENS = [
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    caption: "Citizen dashboard",
+    icon: "dashboard",
+    path: "/app/dashboard",
+    src: "./art/namma-dashboard.webp",
+    alt: "Namma Seva citizen dashboard with quick actions, next steps, scheme matches and document reminders for sample citizen Kavitha Raman",
+  },
+  {
+    id: "assistant",
+    label: "AI assistant",
+    caption: "AI assistant",
+    icon: "sparkles",
+    path: "/app/assistant",
+    src: "./art/namma-assistant.webp",
+    alt: "Namma Seva AI assistant answering a question about eligible government schemes with cards for PM Ujjwala, Ayushman Bharat and CM Comprehensive Health Insurance",
+  },
+  {
+    id: "schemes",
+    label: "Schemes",
+    caption: "Scheme recommendations",
+    icon: "search",
+    path: "/app/schemes",
+    src: "./art/namma-schemes.webp",
+    alt: "Namma Seva scheme finder showing nine schemes, eligibility counts and cards for Ayushman Bharat, CM Comprehensive Health Insurance and PM Ujjwala",
+  },
+];
 
 function read(key, fallback) {
   try {
@@ -266,9 +298,66 @@ const TravelMockup = memo(function TravelMockup() {
           height="780"
         />
       </div>
-      <span className="media-tag">
-        <i aria-hidden="true" /> Live site
-      </span>
+    </div>
+  );
+});
+
+// Namma Seva: real screens from the app inside browser chrome, with a glass
+// hackathon badge over the preview. The active screen changes from the
+// controls in the card body, so the two stay in sync.
+const NammaMockup = memo(function NammaMockup({ screen }) {
+  const reduce = useReducedMotion();
+  const active = NAMMA_SCREENS.find((item) => item.id === screen) ?? NAMMA_SCREENS[0];
+
+  useEffect(() => {
+    NAMMA_SCREENS.forEach((item) => {
+      const preload = new Image();
+      preload.src = item.src;
+    });
+  }, []);
+
+  return (
+    <div className="namma-stage">
+      <span className="namma-stage-glow" aria-hidden="true" />
+      <span className="namma-ghost namma-ghost--one" aria-hidden="true" />
+      <span className="namma-ghost namma-ghost--two" aria-hidden="true" />
+      <div className="browser namma-browser">
+        <div className="browser-bar" aria-hidden="true">
+          <span className="browser-dots">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span className="browser-url">
+            <Icon name="lock" size={9} />
+            namma-seva.vercel.app{active.path}
+          </span>
+          <span className="browser-menu">
+            <i />
+            <i />
+            <i />
+          </span>
+        </div>
+        <div className="browser-view namma-view">
+          <motion.img
+            key={active.id}
+            className="namma-shot"
+            src={active.src}
+            alt={active.alt}
+            width="1600"
+            height="1000"
+            loading="lazy"
+            decoding="async"
+            initial={reduce ? false : { opacity: 0, scale: 1.018 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.36, ease: [0.22, 0.61, 0.36, 1] }}
+          />
+        </div>
+      </div>
+      <div className="namma-badge-lens" aria-hidden="true" />
+      <div className="namma-badge-label" aria-hidden="true">
+        <Icon name="users" size={12} /> Hackathon Team Project
+      </div>
     </div>
   );
 });
@@ -311,7 +400,13 @@ function ProjectCard({
   onCheckIn,
 }) {
   const live = Boolean(project.demo);
-  const geofence = project.preview === "geofence";
+  const preview = project.preview || "travel";
+  const geofence = preview === "geofence";
+  const namma = preview === "namma";
+  const [nammaScreen, setNammaScreen] = useState("dashboard");
+  const nammaActive =
+    NAMMA_SCREENS.find((screen) => screen.id === nammaScreen) ??
+    NAMMA_SCREENS[0];
   const announcement = !inside
     ? "Simulated location: outside the office radius, 145 metres from the office."
     : checkedIn
@@ -319,10 +414,8 @@ function ProjectCard({
       : "Simulated location: inside the office radius, 32 metres from the office. Not checked in.";
 
   return (
-    <Reveal className="project-slot" delay={index * 110}>
-      <article
-        className={`project-card project-card--${geofence ? "geo" : "travel"}`}
-      >
+    <Reveal className={`project-slot project-slot--${preview}`} delay={index * 110}>
+      <article className={`project-card project-card--${preview}`}>
         <div className="project-media">
           {geofence ? (
             <GeoPhone
@@ -330,6 +423,8 @@ function ProjectCard({
               checkedIn={checkedIn}
               onCheckIn={onCheckIn}
             />
+          ) : namma ? (
+            <NammaMockup screen={nammaScreen} />
           ) : (
             <TravelMockup />
           )}
@@ -338,7 +433,52 @@ function ProjectCard({
         <div className="project-body">
           <p className="project-stack">{project.kind}</p>
           <h3>{project.title}</h3>
+
+          {namma && (
+            <div className="project-tags">
+              <span className="project-tag project-tag--team">
+                <Icon name="users" size={12} /> {project.team}
+              </span>
+              <span className="project-tag">{project.event}</span>
+              <span className="project-tag">{project.theme}</span>
+            </div>
+          )}
+
           <p className="project-summary">{project.summary}</p>
+
+          {namma && (
+            <>
+              <div
+                className="segmented namma-screens"
+                role="group"
+                aria-label="Namma Seva preview screens"
+              >
+                {NAMMA_SCREENS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={nammaScreen === item.id}
+                    onClick={() => setNammaScreen(item.id)}
+                  >
+                    <Icon name={item.icon} size={13} /> {item.label}
+                  </button>
+                ))}
+              </div>
+              <p className="namma-caption" aria-live="polite">
+                {nammaActive.caption} · real app screen with sample data
+              </p>
+              {project.techLogos && (
+                <ul className="project-logos" aria-label="Technology stack">
+                  {project.techLogos.map((tech) => (
+                    <li key={tech.name}>
+                      <Logo name={tech.logo} size={14} />
+                      <span>{tech.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
 
           {geofence && (
             <>
@@ -399,7 +539,8 @@ function ProjectCard({
               target="_blank"
               rel="noreferrer"
             >
-              <Icon name="github" size={15} /> Source code
+              <Icon name="github" size={15} />{" "}
+              {project.sourceLabel || "Source code"}
             </a>
           </div>
         </div>
@@ -418,7 +559,7 @@ function OpenSourceCard({ project, index }) {
         <div className="os-head">
           <div>
             <p className="project-stack">
-              <Icon name="gitBranch" size={12} /> {project.repo}
+              <Icon name="branch" size={12} /> {project.repo}
             </p>
             <h3>{project.name}</h3>
             {project.programme && (
@@ -454,7 +595,7 @@ function OpenSourceCard({ project, index }) {
               aria-label={`Pull request ${pr.number}: ${pr.title} (${pr.merged})`}
             >
               <span className="pr-node" aria-hidden="true">
-                <Icon name="gitMerge" size={12} />
+                <Icon name="merge" size={12} />
               </span>
               <span className="pr-number">#{pr.number}</span>
               <span className="pr-title">{pr.title}</span>
@@ -645,6 +786,8 @@ function App() {
 
   return (
     <>
+      <Cursor />
+
       <a className="skip" href="#main">
         Skip to content
       </a>
@@ -805,7 +948,7 @@ function App() {
             index="01"
             id="projects-title"
             title="Selected projects"
-            description="Two builds, each with the problem, my approach, and an honest status."
+            description="Three builds, each with the problem, how it was built, and an honest status."
           />
           <div className="project-grid">
             {projects.map((project, index) => (
